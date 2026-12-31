@@ -1,0 +1,249 @@
+import React, { useState } from 'react';
+import { View, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { Text, TextInput } from '../../components/common/Text';
+import { useNavigation } from '@react-navigation/native';
+import Feather from 'react-native-vector-icons/Feather';
+import { updateProfile } from '../../utils/profileStore';
+import { saveSession } from '../../utils/sessionStore';
+import { clearSessionAiMessages } from '../../utils/aiChatSessionStore';
+import { t, useTranslation } from '../../utils/translate';
+import { useTheme } from '../../utils/themeContext';
+import { getStyles } from '../../styles/LoginScreenStyles';
+import { useAuthBack } from '../../hooks/useAuthBack';
+import ScreenHeader from '../../components/common/ScreenHeader';
+import KeyboardPadding from '../../components/common/KeyboardPadding';
+
+export default function LoginScreen() {
+  const navigation = useNavigation();
+  useTranslation(); // Shows the screen again when the language changes
+  const { colors, isDark } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors, isDark), [colors, isDark]);
+
+  const [role, setRole] = useState('owner');
+  const [loginIdentifier, setLoginIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const handleBack = useAuthBack();
+
+  const handleLogin = async () => {
+    setErrorMsg('');
+    const cleanId = loginIdentifier.trim();
+
+    if (!cleanId || !password.trim()) {
+      return setErrorMsg('Please enter your phone number or email, and password');
+    }
+
+    const isEmail = cleanId.includes('@');
+    if (isEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+      if (!emailRegex.test(cleanId)) {
+        return setErrorMsg('Please enter a valid email address');
+      }
+    } else {
+      const cleanPhoneDigits = cleanId.replace(/\D/g, '');
+      if (cleanPhoneDigits.length < 10 || cleanPhoneDigits.length > 13) {
+        return setErrorMsg('Please enter a valid phone number (e.g. 03001234567)');
+      }
+    }
+
+    setLoading(true);
+    try {
+      const mappedRole = role === 'owner' ? 'farmer' : 'vet';
+      const baseUrl = 'https://maveshi-sehat-api.onrender.com';
+      const response = await fetch(`${baseUrl}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: cleanId,
+          phoneNumber: isEmail ? undefined : cleanId,
+          email: isEmail ? cleanId.toLowerCase() : undefined,
+          password,
+          role: mappedRole
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (data.unverified && data.email) {
+          Alert.alert(
+            t('Account Unverified'),
+            t('Your account is not verified yet. Please enter the OTP code sent to your email to verify.'),
+            [
+              { text: t('Cancel'), style: 'cancel' },
+              { text: t('Verify Now'), onPress: () => navigation.navigate('Verify', { email: data.email, role: mappedRole, otp: data.otp }) }
+            ]
+          );
+          return;
+        }
+        throw new Error(data.error || 'Login failed');
+      }
+
+      const profileData = {
+        userId: data.user.id,
+        token: data.token,
+        userName: data.user.full_name || data.user.fullName,
+        fullName: data.user.full_name || data.user.fullName,
+        email: data.user.email,
+        phone: data.user.phoneNumber || data.user.phone,
+        location: data.user.district,
+        role: mappedRole
+      };
+
+      // Store vet-specific fields
+      if (mappedRole === 'vet') {
+        profileData.specialization = data.user.specialization || '';
+        profileData.experienceYears = data.user.experienceYears || '';
+        profileData.pvmcNumber = data.user.pvmcNumber || '';
+        profileData.license = data.user.pvmcNumber || '';
+        profileData.licenseDocumentUrl = data.user.licenseDocumentUrl || '';
+      }
+
+      clearSessionAiMessages();
+      await saveSession(profileData);
+      updateProfile(profileData);
+
+      if (mappedRole === 'farmer') {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Dashboard' }],
+        });
+      } else {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'VetDashboard' }],
+        });
+      }
+    } catch (err) {
+      setErrorMsg(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <View style={styles.screen}>
+      <ScreenHeader title={t('Welcome')} onBack={handleBack} />
+      <KeyboardPadding style={styles.fill}>
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+
+          <View style={styles.cardContainer}>
+
+            <Text style={styles.label}>
+              {t('Login As')}
+            </Text>
+            <View style={styles.roleContainer}>
+              <TouchableOpacity
+                style={[styles.roleButton, role === 'owner' && styles.roleButtonActive]}
+                onPress={() => setRole('owner')}
+                activeOpacity={0.8}
+              >
+                <Text style={[
+                  styles.roleText,
+                  role === 'owner' && styles.roleTextActive
+                ]}>
+                  {t('Owner')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.roleButton, role === 'vet' && styles.roleButtonActive]}
+                onPress={() => setRole('vet')}
+                activeOpacity={0.8}
+              >
+                <Text style={[
+                  styles.roleText,
+                  role === 'vet' && styles.roleTextActive
+                ]}>
+                  {t('Vet')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.label}>
+              {t('Phone Number or Email')}
+            </Text>
+            <View style={styles.inputContainer}>
+              <Feather
+                name={loginIdentifier.includes('@') ? "mail" : "phone"}
+                size={20}
+                color={colors.primary}
+                style={styles.inputIcon}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder={t('Phone Number or Email')}
+                placeholderTextColor={colors.inputPlaceholder}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={loginIdentifier}
+                onChangeText={setLoginIdentifier}
+              />
+            </View>
+
+            <Text style={styles.label}>
+              {t('Password')}
+            </Text>
+            <View style={styles.inputContainer}>
+              <Feather name="lock" size={20} color={colors.primary} style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                placeholder={t('Enter password')}
+                placeholderTextColor={colors.inputPlaceholder}
+                secureTextEntry={!passwordVisible}
+                value={password}
+                onChangeText={setPassword}
+              />
+              <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)} style={styles.eyeIcon}>
+                <Feather name={passwordVisible ? "eye-off" : "eye"} size={20} color={colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate('ForgotPassword', { initialIdentifier: loginIdentifier })}
+              activeOpacity={0.7}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Text style={styles.forgotPassword}>
+                {t('Forgot Password?')}
+              </Text>
+            </TouchableOpacity>
+
+            {errorMsg ? (
+              <View style={styles.errorContainer}>
+                <Feather name="alert-circle" size={16} color={colors.accentRed} />
+                <Text style={styles.errorText}>{t(errorMsg)}</Text>
+              </View>
+            ) : null}
+
+            <TouchableOpacity
+              style={[styles.primaryButton, loading && styles.loggingInButton]}
+              activeOpacity={0.9}
+              onPress={handleLogin}
+              disabled={loading}
+            >
+              <Text style={styles.primaryButtonText}>
+                {loading ? t('Logging in...') : t('Login')}
+              </Text>
+            </TouchableOpacity>
+
+            <View style={styles.registerContainer}>
+              <Text style={styles.registerText}>
+                {t("Don't have an account?")}{' '}
+              </Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+                <Text style={styles.registerLink}>
+                  {t('Register')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+          </View>
+        </ScrollView>
+      </KeyboardPadding>
+    </View>
+  );
+}

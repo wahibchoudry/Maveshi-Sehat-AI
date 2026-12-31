@@ -1,0 +1,29 @@
+package com.maveshisehatapp
+
+import android.app.Application
+import androidx.work.WorkManager
+import com.facebook.react.PackageList
+import com.facebook.react.ReactApplication
+import com.facebook.react.ReactHost
+import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
+import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
+
+class MainApplication : Application(), ReactApplication {
+
+  override val reactHost: ReactHost by lazy {
+    getDefaultReactHost(
+      context = applicationContext,
+      packageList =
+        PackageList(this).packages.apply {
+          add(AudioPackage())
+        },
+    )
+  }
+
+  override fun onCreate() {
+    super.onCreate()
+    loadReactNative(this)
+    // Ends the job of Notifee that earlier versions left running (see AndroidManifest.xml). The app has no others.
+    WorkManager.getInstance(this).cancelAllWork()
+  }
+}

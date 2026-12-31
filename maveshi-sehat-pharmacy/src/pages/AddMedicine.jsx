@@ -1,0 +1,454 @@
+import { API_BASE_URL, apiFetch } from '../config';
+import React, { useState, useEffect } from 'react';
+import { Pill, Upload, Check, HelpCircle, Ban } from 'lucide-react';
+import { fetchDefaultMinStock } from '../utils/defaultMinStock';
+import '../styles/AddMedicine.css';
+
+export default function AddMedicine({ pharmacy, onSaveSuccess, onCancel }) {
+  const [form, setForm] = useState({
+    name: '',
+    nameUrdu: '',
+    manufacturer: '',
+    category: '',
+    dosageForm: '',
+    strength: '',
+    price: '',
+    stock: '',
+    minStock: '',
+    batchNumber: '',
+    expiryDate: '',
+    activeIngredients: '',
+    description: '',
+    prescriptionRequired: false,
+    imageUrl: ''
+  });
+
+  const [imagePreview, setImagePreview] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const categories = ['Vaccine', 'Antibiotic', 'Vitamin', 'Antiparasitic', 'Supplements', 'Other'];
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  };
+
+  useEffect(() => {
+    void fetchDefaultMinStock().then((minStock) => {
+      setForm((current) => (current.minStock === '' ? { ...current, minStock } : current));
+    });
+  }, []);
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImagePreview(URL.createObjectURL(file));
+      
+      const formData = new FormData();
+      formData.append('license', file);
+      
+      try {
+        const res = await apiFetch(`${API_BASE_URL}/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setForm(prev => ({
+            ...prev,
+            imageUrl: data.fileUrl
+          }));
+        } else {
+          console.error('Failed to upload image');
+        }
+      } catch (err) {
+        console.error('Error uploading image:', err);
+      }
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.manufacturer.trim() || !form.category || !form.dosageForm || !form.strength.trim() || !form.price || form.stock === '' || form.minStock === '' || !form.expiryDate) {
+      alert('Please fill in all required fields marked with *');
+      return;
+    }
+
+    if (Number.parseFloat(form.price) <= 0 || Number.isNaN(Number.parseFloat(form.price))) {
+      alert('Please enter a valid price greater than 0');
+      return;
+    }
+
+    if (Number.parseInt(form.stock) < 0 || Number.isNaN(Number.parseInt(form.stock))) {
+      alert('Stock quantity cannot be negative');
+      return;
+    }
+
+    if (Number.parseInt(form.minStock) < 0 || Number.isNaN(Number.parseInt(form.minStock))) {
+      alert('Minimum alert stock cannot be negative');
+      return;
+    }
+
+    if (new Date(form.expiryDate).getTime() <= Date.now()) {
+      alert('Expiry date must be a future date');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await apiFetch(`${API_BASE_URL}/api/pharmacy/medicines`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...form,
+          pharmacyId: pharmacy.id
+        })
+      });
+      if (res.ok) {
+        alert('Medicine listing added successfully!');
+        onSaveSuccess();
+      } else {
+        const errorData = await res.json();
+        alert(`Failed to save medicine: ${errorData.error || 'Server error'}`);
+      }
+    } catch (err) {
+      console.error('Error saving medicine:', err);
+      alert('Failed to save medicine. Check backend server connection.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      
+      {/* Header Section */}
+      <div className="add-medicine-header-bar">
+        <div className="flex flex-col">
+          <h2 className="text-lg font-bold text-slate-900 font-heading">Add Medicine</h2>
+          <span className="text-xs text-slate-500 font-medium mt-0.5">Create a new medicine listing</span>
+        </div>
+        <div className="flex gap-2">
+          <button 
+            type="button"
+            className="add-medicine-cancel-btn" 
+            onClick={onCancel} 
+            disabled={loading}
+          >
+            <Ban size={14} />
+            <span>Cancel</span>
+          </button>
+          <button 
+            type="button"
+            className="add-medicine-save-btn" 
+            onClick={handleSubmit} 
+            disabled={loading}
+          >
+            <Check size={14} />
+            <span>{loading ? 'Saving...' : 'Save Medicine'}</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        
+        {/* Left Form Block */}
+        <div className="lg:col-span-2 flex flex-col">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            
+            {/* Basic Info Card */}
+            <div className="add-medicine-card">
+              <h3 className="add-medicine-card-title flex items-center justify-between">
+                <span>Basic Information</span>
+                <span className="text-[10px] text-red-500 font-normal">* Fields are required</span>
+              </h3>
+              <div className="form-group mb-4">
+                <label htmlFor="addmedicine-medicine-name" className="form-label">Medicine Name <span className="text-red-500">*</span></label>
+                <input
+                  id="addmedicine-medicine-name"
+                  type="text"
+                  name="name"
+                  required
+                  className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                  placeholder="e.g., Tetracycline 500mg"
+                  value={form.name}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="form-group mb-4">
+                  <label htmlFor="addmedicine-category" className="form-label">Category <span className="text-red-500">*</span></label>
+                  <select
+                    id="addmedicine-category"
+                    name="category"
+                    required
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20"
+                    value={form.category}
+                    onChange={handleChange}
+                  >
+                    <option value="">Select Category</option>
+                    {categories.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group mb-4">
+                  <label htmlFor="addmedicine-manufacturer" className="form-label">Manufacturer <span className="text-red-500">*</span></label>
+                  <input
+                    id="addmedicine-manufacturer"
+                    type="text"
+                    name="manufacturer"
+                    required
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                    placeholder="e.g., Novartis Pakistan"
+                    value={form.manufacturer}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="form-group mb-0">
+                  <label htmlFor="addmedicine-dosage-form" className="form-label">Dosage Form <span className="text-red-500">*</span></label>
+                  <input
+                    id="addmedicine-dosage-form"
+                    type="text"
+                    name="dosageForm"
+                    required
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                    placeholder="e.g., Tablet, Syrup, Injection"
+                    value={form.dosageForm}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="form-group mb-0">
+                  <label htmlFor="addmedicine-strength" className="form-label">Strength <span className="text-red-500">*</span></label>
+                  <input
+                    id="addmedicine-strength"
+                    type="text"
+                    name="strength"
+                    required
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                    placeholder="e.g., 500mg, 10ml"
+                    value={form.strength}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Pricing & Stock Card */}
+            <div className="add-medicine-card">
+              <h3 className="add-medicine-card-title">
+                Pricing & Stock
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="form-group mb-0">
+                  <label htmlFor="addmedicine-price-pkr" className="form-label">Price (PKR) <span className="text-red-500">*</span></label>
+                  <input
+                    id="addmedicine-price-pkr"
+                    type="number"
+                    name="price"
+                    required
+                    min="1"
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                    placeholder="850"
+                    value={form.price}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="form-group mb-0">
+                  <label htmlFor="addmedicine-current-stock" className="form-label">Current Stock <span className="text-red-500">*</span></label>
+                  <input
+                    id="addmedicine-current-stock"
+                    type="number"
+                    name="stock"
+                    required
+                    min="0"
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                    placeholder="50"
+                    value={form.stock}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="form-group mb-0">
+                  <label htmlFor="addmedicine-minimum-stock-limit" className="form-label">Minimum Stock Limit <span className="text-red-500">*</span></label>
+                  <input
+                    id="addmedicine-minimum-stock-limit"
+                    type="number"
+                    name="minStock"
+                    required
+                    min="1"
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                    placeholder="20"
+                    value={form.minStock}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Product Details Card */}
+            <div className="add-medicine-card">
+              <h3 className="add-medicine-card-title">
+                Product Details
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="form-group mb-4">
+                  <label htmlFor="addmedicine-batch-number" className="form-label">Batch Number</label>
+                  <input
+                    id="addmedicine-batch-number"
+                    type="text"
+                    name="batchNumber"
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                    placeholder="e.g., BAT-2024-001"
+                    value={form.batchNumber}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="form-group mb-4">
+                  <label htmlFor="addmedicine-expiry-date" className="form-label">Expiry Date <span className="text-red-500">*</span></label>
+                  <input
+                    id="addmedicine-expiry-date"
+                    type="date"
+                    name="expiryDate"
+                    required
+                    className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20"
+                    value={form.expiryDate}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="form-group mb-4">
+                <label htmlFor="addmedicine-active-ingredients" className="form-label">Active Ingredients</label>
+                <input
+                  id="addmedicine-active-ingredients"
+                  type="text"
+                  name="activeIngredients"
+                  className="form-control focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                  placeholder="e.g., Tetracycline Hydrochloride"
+                  value={form.activeIngredients}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="form-group mb-4">
+                <label htmlFor="addmedicine-description" className="form-label">Description</label>
+                <textarea
+                  id="addmedicine-description"
+                  name="description"
+                  className="form-control min-h-[90px] focus:border-[#3da860] focus:ring-2 focus:ring-[#3da860]/20 placeholder:text-slate-400"
+                  placeholder="Brief description of the medicine and its uses..."
+                  value={form.description}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="flex items-start gap-3 mt-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <input
+                  type="checkbox"
+                  id="prescriptionRequired"
+                  name="prescriptionRequired"
+                  checked={form.prescriptionRequired}
+                  onChange={handleChange}
+                  className="mt-1 cursor-pointer w-4 h-4 text-[#3da860] border-slate-300 rounded focus:ring-[#3da860]/30"
+                />
+                <label htmlFor="prescriptionRequired" className="flex flex-col cursor-pointer">
+                  <strong className="text-xs text-slate-800 font-bold">Prescription Required</strong>
+                  <span className="text-[11px] text-slate-400 mt-0.5">This medicine requires a valid veterinary prescription to purchase.</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Product Image Card */}
+            <div className="add-medicine-card">
+              <h3 className="add-medicine-card-title">
+                Product Image
+              </h3>
+              <div className="border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 p-8 text-center cursor-pointer hover:border-[#3da860] hover:bg-[#3da860]/5 transition-all">
+                <input
+                  type="file"
+                  id="imageUploadInput"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+                <label htmlFor="imageUploadInput" className="flex flex-col items-center cursor-pointer">
+                  <Upload size={32} className="text-slate-400 mb-3" />
+                  <span className="text-xs font-bold text-slate-800 mb-1">Click to upload or drag and drop</span>
+                  <span className="text-[10px] text-slate-400">PNG, JPG or JPEG (Max 5MB)</span>
+                </label>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        {/* Right Sidebar Block */}
+        <div className="lg:col-span-1 flex flex-col gap-6 sticky top-[104px]">
+          
+          {/* Live Preview Card */}
+          <div className="add-medicine-preview-card">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-[#3da860] uppercase tracking-wider mb-4 border-b border-slate-50 pb-2">
+              <Pill size={16} />
+              <span>Live Preview</span>
+            </div>
+            
+            <div className="aspect-video bg-slate-100 rounded-xl border border-slate-200 flex justify-center items-center overflow-hidden mb-4 relative">
+              {imagePreview ? (
+                <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#64748b" strokeWidth="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
+                  <span className="text-[10px] text-slate-400 font-semibold">Image placeholder</span>
+                </div>
+              )}
+              {form.prescriptionRequired && (
+                <span className="absolute top-2.5 right-2.5 bg-red-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-sm">Rx Needed</span>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900 leading-tight">{form.name || 'Medicine Name'}</h4>
+                  <p className="text-[11px] text-slate-400 font-medium mt-0.5">{form.manufacturer || 'Manufacturer'}</p>
+                </div>
+                <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md self-start">{form.category}</span>
+              </div>
+              <div className="border-t border-slate-50 pt-2 flex items-center justify-between mt-1">
+                <span className="text-[10px] text-slate-400 font-bold uppercase">Price</span>
+                <h3 className="text-base font-extrabold text-[#3da860]">
+                  {form.price ? `PKR ${new Intl.NumberFormat('en-PK').format(form.price)}` : 'PKR ---'}
+                </h3>
+              </div>
+            </div>
+          </div>
+
+          {/* Guide Card */}
+          <div className="add-medicine-guidelines-card">
+            <div className="flex items-center mb-3">
+              <HelpCircle size={16} className="text-[#3da860] mr-2" />
+              <span className="text-xs font-bold text-slate-800">Guidelines</span>
+            </div>
+            <ul className="pl-4 text-xs text-slate-500 flex flex-col gap-2.5 list-disc leading-relaxed">
+              <li>Ensure medicine name and strength match packaging.</li>
+              <li>Always check and verify the <strong>expiry date</strong> before listing.</li>
+              <li>Define realistic minimum stock levels to trigger timely alerts.</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
+

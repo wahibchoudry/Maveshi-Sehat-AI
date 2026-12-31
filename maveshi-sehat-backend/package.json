@@ -1,0 +1,32 @@
+{
+  "name": "maveshi-sehat-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "agora-token": "^2.0.7",
+    "axios": "^1.20.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "firebase-admin": "^14.5.0",
+    "google-tts-api": "^2.0.2",
+    "groq-sdk": "^1.6.0",
+    "jsonwebtoken": "^9.0.3",
+    "msedge-tts": "^2.1.1",
+    "multer": "^2.1.1",
+    "pg": "^8.21.0",
+    "socket.io": "^4.8.3"
+  }
+}

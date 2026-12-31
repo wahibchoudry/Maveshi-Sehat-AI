@@ -1,0 +1,8 @@
+<resources>
+    <string name="incoming_video_call">ویڈیو کال آ رہی ہے</string>
+    <string name="incoming_voice_call">وائس کال آ رہی ہے</string>
+    <string name="veterinarian">ویٹرنری ڈاکٹر</string>
+    <string name="farmer">کسان</string>
+    <string name="accept_call">قبول کریں</string>
+    <string name="decline_call">مسترد کریں</string>
+</resources>

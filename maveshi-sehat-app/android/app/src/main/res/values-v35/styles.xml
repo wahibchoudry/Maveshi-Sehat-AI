@@ -1,0 +1,9 @@
+<resources>
+    <!-- As in values/styles.xml. Android 15 also counts those strokes as width, which React Native does not
+         measure, so short labels would wrap onto a second line. -->
+    <style name="AppText" parent="android:Widget.TextView">
+        <item name="android:shadowColor">#01000000</item>
+        <item name="android:shadowRadius">20</item>
+        <item name="android:useBoundsForWidth">false</item>
+    </style>
+</resources>

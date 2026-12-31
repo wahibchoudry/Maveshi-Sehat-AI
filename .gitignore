@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+maveshi-sehat-admin/node_modules/
+maveshi-sehat-backend/node_modules/
+maveshi-sehat-app/node_modules/
+maveshi-sehat-pharmacy/node_modules/
+
+# Build artifacts & distribution
+dist/
+build/
+maveshi-sehat-admin/dist/
+maveshi-sehat-pharmacy/dist/
+maveshi-sehat-app/android/.gradle/
+maveshi-sehat-app/android/build/
+maveshi-sehat-app/android/app/build/
+maveshi-sehat-app/android/app/.cxx/
+maveshi-sehat-app/android/local.properties
+
+# Environment & credentials
+.env
+.env.*
+*.env
+!.env.example
+*.log
+
+# IDE & Agent system
+.agent/
+.agents/
+.gemini/
+.gsd/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Android bundle and generated assets
+*.apk
+maveshi-sehat-app/android/app/src/main/assets/index.android.bundle
+maveshi-sehat-app/android/app/src/main/res/drawable-*/*
+!maveshi-sehat-app/android/app/src/main/res/drawable-*/ic_notification.png
+maveshi-sehat-app/android/app/src/main/res/raw/*
+!maveshi-sehat-app/android/app/src/main/res/raw/isrg_root_x1.crt
+
+# Firebase service account keys
+*firebase-adminsdk*.json
+firebase-service-account.json
+serviceAccountKey.json
+
+# The signing key of the app and its password
+signing.properties
+*.jks
+
+node_modules/
+.env
+.env.*
+!.env.example

@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name" translatable="false">Maveshi Sehat</string>
+
+    <!-- The call page, which is shown without the app's own texts (utils/translate.js) -->
+    <string name="incoming_video_call">Incoming video call</string>
+    <string name="incoming_voice_call">Incoming voice call</string>
+    <string name="veterinarian">Veterinarian</string>
+    <string name="farmer">Farmer</string>
+    <string name="accept_call">Accept</string>
+    <string name="decline_call">Decline</string>
+</resources>

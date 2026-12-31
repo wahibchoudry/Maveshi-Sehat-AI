@@ -1,0 +1,5 @@
+<resources>
+    <style name="CallText" parent="BaseCallText">
+        <item name="android:fontFamily">@font/noto_naskh_urdu</item>
+    </style>
+</resources>

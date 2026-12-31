@@ -1,0 +1,24 @@
+<resources>
+    <!-- Used while the app is in Urdu: Android's own pop-ups in the app's Urdu font. It is the one in assets/fonts,
+         where a style cannot reach it. -->
+    <style name="AppTheme" parent="BaseAppTheme">
+        <item name="android:windowTitleStyle">@style/RtlDialogTitle</item>
+    </style>
+    <style name="TextAppearance.AppCompat.Subhead" parent="Base.TextAppearance.AppCompat.Subhead">
+        <item name="android:fontFamily">@font/noto_naskh_urdu</item>
+    </style>
+    <style name="AppAlertDialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="buttonBarPositiveButtonStyle">@style/RtlDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/RtlDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/RtlDialogButton</item>
+    </style>
+    <style name="RtlDialogTitle" parent="Base.DialogWindowTitle.AppCompat">
+        <item name="android:textAppearance">@style/RtlDialogTitleText</item>
+    </style>
+    <style name="RtlDialogTitleText" parent="TextAppearance.AppCompat.Title">
+        <item name="android:fontFamily">@font/noto_naskh_urdu</item>
+    </style>
+    <style name="RtlDialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:fontFamily">@font/noto_naskh_urdu</item>
+    </style>
+</resources>

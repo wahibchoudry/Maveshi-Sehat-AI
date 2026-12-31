@@ -1,0 +1,78 @@
+import { StyleSheet, Platform, StatusBar } from 'react-native';
+import { LIGHT_THEME, RADIUS } from '../utils/theme';
+
+export const getStyles = (colors = LIGHT_THEME, isDark = false) => {
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.headerBackground,
+      paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 6 : 10,
+      paddingHorizontal: 8,
+      paddingBottom: 10,
+      borderBottomWidth: isDark ? 1 : 0,
+      borderBottomColor: colors.border,
+    },
+    backButton: { width: 48, height: 48, justifyContent: 'center', alignItems: 'center' },
+    headerPerson: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+    headerAvatar: {
+      width: 40,
+      height: 40,
+      borderRadius: RADIUS.pill,
+      backgroundColor: 'rgba(255,255,255,0.2)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    headerAvatarText: { color: colors.headerText, fontSize: 16, fontWeight: '700' },
+    headerInfo: { flex: 1, marginLeft: 10 },
+    headerName: { color: colors.headerText, fontSize: 16, fontWeight: '700' },
+    headerRole: { color: colors.headerText, opacity: 0.85, fontSize: 14, marginTop: 1 },
+    headerActionBtn: { width: 48, height: 48, justifyContent: 'center', alignItems: 'center' },
+    caseBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      minHeight: 48,
+      paddingHorizontal: 16,
+      backgroundColor: colors.card,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    caseReason: { flex: 1, fontSize: 14, color: colors.textPrimary },
+    closeCaseButton: { borderWidth: 1, borderColor: colors.border, borderRadius: RADIUS.control, paddingHorizontal: 12, paddingVertical: 6 },
+    closeCaseText: { color: colors.primary, fontSize: 14, fontWeight: '600' },
+    chatArea: { flex: 1, backgroundColor: colors.background },
+    // The list is inverted, so flex-end keeps a short chat at the top
+    messagesList: { padding: 16, flexGrow: 1, justifyContent: 'flex-end' },
+    scanRow: { marginBottom: 16 },
+    caseResult: { marginTop: 4, marginBottom: 0 },
+    closedBar: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, padding: 16, gap: 12 },
+    closedText: { color: colors.textSecondary, fontSize: 14, textAlign: 'center' },
+    closedActions: { flexDirection: 'row', gap: 10 },
+    alignRight: { alignSelf: 'flex-end' },
+    alignLeft: { alignSelf: 'flex-start' },
+    bubble: { maxWidth: '82%', borderRadius: RADIUS.control, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 10 },
+    bubbleMe: { backgroundColor: colors.primaryFill, borderBottomRightRadius: 4 },
+    bubblePartner: { backgroundColor: colors.card, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: colors.border },
+    messageText: { fontSize: 14, lineHeight: 21 },
+    messageTextMe: { color: '#FFFFFF' },
+    messageTextPartner: { color: colors.textPrimary },
+    bubbleImage: { width: 210, height: 160, borderRadius: RADIUS.control, marginBottom: 6 },
+    messageTime: { fontSize: 12, color: colors.textSecondary, marginTop: 4, alignSelf: 'flex-end' },
+    messageTimeMe: { color: '#FFFFFF', opacity: 0.8 },
+    medicalWrapper: { width: '88%', marginBottom: 12 },
+    medicalCard: { backgroundColor: colors.card, borderRadius: RADIUS.control, borderWidth: 1, borderColor: colors.primaryBorder, padding: 14 },
+    medicalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    medicalTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
+    medicalLine: { marginTop: 10 },
+    medicalLabel: { fontSize: 14, color: colors.textSecondary },
+    medicalValue: { fontSize: 14, lineHeight: 21, color: colors.textPrimary, marginTop: 1 },
+    medicine: { marginTop: 4 },
+
+    requestFollowUpBox: { flex: 1 },
+    videoCallButton: { opacity: 0.5 },
+  });
+};
+
+export default getStyles();

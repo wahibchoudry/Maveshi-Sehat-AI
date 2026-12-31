@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/call_background"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/call_kind"
+        style="@style/CallText"
+        android:layout_marginTop="72dp"
+        android:textColor="@color/call_accent"
+        android:textSize="16sp" />
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/caller_initial"
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:background="@drawable/call_avatar"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textColor="@android:color/white"
+        android:textSize="52sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/caller_name"
+        style="@style/CallText"
+        android:layout_marginTop="24dp"
+        android:textColor="@android:color/white"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/caller_role"
+        style="@style/CallText"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/call_muted"
+        android:textSize="16sp" />
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="2" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="56dp"
+        android:baselineAligned="false"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
+
+        <LinearLayout style="@style/CallAction">
+
+            <ImageButton
+                android:id="@+id/decline"
+                style="@style/CallButton"
+                android:background="@drawable/call_decline"
+                android:contentDescription="@string/decline_call"
+                android:src="@drawable/ic_call_end" />
+
+            <TextView
+                style="@style/CallText"
+                android:layout_marginTop="10dp"
+                android:importantForAccessibility="no"
+                android:text="@string/decline_call"
+                android:textColor="@android:color/white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/CallAction">
+
+            <ImageButton
+                android:id="@+id/accept"
+                style="@style/CallButton"
+                android:background="@drawable/call_accept"
+                android:contentDescription="@string/accept_call"
+                android:src="@drawable/ic_call" />
+
+            <TextView
+                style="@style/CallText"
+                android:layout_marginTop="10dp"
+                android:importantForAccessibility="no"
+                android:text="@string/accept_call"
+                android:textColor="@android:color/white"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

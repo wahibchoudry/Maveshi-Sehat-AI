@@ -1,0 +1,7 @@
+<resources>
+    <!-- Behind the notification icon -->
+    <color name="notification">#047857</color>
+    <!-- The call page -->
+    <color name="call_accent">#5CC9A0</color>
+    <color name="call_muted">#A7B5AE</color>
+</resources>

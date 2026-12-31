@@ -1,0 +1,125 @@
+import { StyleSheet } from 'react-native';
+import { LIGHT_THEME, RADIUS } from '../utils/theme';
+import { cardStyle } from './shared';
+
+export const getStyles = (colors = LIGHT_THEME, isDark = false) => {
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.background },
+
+    historyContainer: { flex: 1, backgroundColor: colors.background },
+    listContent: { padding: 16, paddingBottom: 100 },
+    emptyContainer: { alignItems: 'center', marginTop: 60 },
+    emptyText: { marginTop: 16, fontSize: 14, color: colors.textSecondary, fontWeight: '600' },
+    historyCard: { 
+      ...cardStyle(colors, isDark), 
+      borderRadius: RADIUS.card, 
+      padding: 16, 
+      marginBottom: 14, 
+    },
+    historyCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+    historyFarmerName: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
+    historyDate: { fontSize: 12, color: colors.textSecondary },
+    historyDiagnosis: { fontSize: 14, color: colors.primary, fontWeight: '600', marginBottom: 8 },
+    historyDivider: { height: 1, backgroundColor: colors.border, marginBottom: 12 },
+    historyMedicineText: { fontSize: 14, color: colors.textSecondary, marginBottom: 4 },
+
+    writeNewContainer: { padding: 16, paddingBottom: 100 },
+    formSection: { 
+      ...cardStyle(colors, isDark), 
+      borderRadius: RADIUS.card, 
+      padding: 18, 
+      marginBottom: 16, 
+    },
+    sectionTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+    sectionTitleText: { fontSize: 14, color: colors.textSecondary, fontWeight: '600', marginLeft: 8, marginEnd: 'auto' },
+    inputLabel: { fontSize: 12, color: colors.textSecondary, marginBottom: 6, fontWeight: '600' },
+    inputField: { 
+      borderWidth: 1, 
+      borderColor: colors.inputBorder, 
+      borderRadius: RADIUS.control, 
+      paddingHorizontal: 16, 
+      paddingVertical: 12, 
+      fontSize: 14, 
+      color: colors.inputText, 
+      marginBottom: 16, 
+      backgroundColor: colors.inputBackground 
+    },
+    autocompleteContainer: { marginBottom: 16, zIndex: 10 },
+    autocompleteInputRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: RADIUS.control,
+      paddingHorizontal: 14,
+      minHeight: 50,
+      backgroundColor: colors.inputBackground,
+    },
+    autocompleteInput: {
+      flex: 1,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      fontSize: 14,
+      color: colors.inputText,
+    },
+    suggestionsList: {
+      marginTop: 6,
+      ...cardStyle(colors, isDark),
+      borderRadius: RADIUS.control,
+      overflow: 'hidden',
+    },
+    suggestionItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    suggestionAvatar: {
+      width: 34,
+      height: 34,
+      borderRadius: RADIUS.pill,
+      backgroundColor: colors.primaryFill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 10,
+    },
+    suggestionAvatarText: { color: '#FFFFFF', fontWeight: '700' },
+    suggestionDetails: { flex: 1 },
+    suggestionName: { color: colors.textPrimary, fontWeight: '600', fontSize: 14 },
+    suggestionMeta: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
+    helperText: { color: colors.accentAmberText, fontSize: 12, marginTop: -10, marginBottom: 12 },
+    errorText: { color: colors.accentRed, fontSize: 12, marginTop: -10, marginBottom: 12 },
+    addMedicineBtn: { color: colors.primary, fontWeight: '600', fontSize: 14 },
+    medicineCard: { 
+      backgroundColor: colors.surfaceAlt, 
+      borderRadius: RADIUS.control, 
+      padding: 14, 
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    medicineIndex: { fontSize: 12, color: colors.primary, fontWeight: '600', marginBottom: 8 },
+    medicineDetailsRow: { flexDirection: 'row', justifyContent: 'space-between' },
+    halfInput: { flex: 1, marginHorizontal: 4, paddingHorizontal: 12 },
+    textArea: { borderRadius: RADIUS.card, height: 100, textAlignVertical: 'top' },
+    sendBtn: { 
+      backgroundColor: colors.primaryFill, 
+      borderRadius: RADIUS.control, 
+      minHeight: 52,
+      justifyContent: 'center',
+      alignItems: 'center', 
+    },
+    sendBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+
+    historyList: { backgroundColor: colors.background },
+    searchByOwnerRow: { flexDirection: 'row', alignItems: 'center' },
+    historyContainerBox: { marginTop: 40 },
+    historyCardHeaderButton: { marginLeft: 8, padding: 4 },
+    writeNewScroll: { flex: 1, backgroundColor: colors.background },
+    sendPrescriptionButton: { opacity: 0.6 },
+  });
+};
+
+export default getStyles();
